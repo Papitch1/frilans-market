@@ -1,0 +1,91 @@
+/* Киберпанк тема */
+:root {
+    --yellow: #FCEE0A;
+    --primary: #73DEE2;
+    --accent: #A54241;
+    --dark-bg: linear-gradient(135deg, #3A191C 0%, #070E17 100%);
+    --panel-bg: rgba(7, 14, 23, 0.8);
+    --text-glow: 0 0 10px var(--primary);
+}
+
+/* Киберпанк шрифты */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+* {
+    padding: 0;
+    margin: 0;
+}
+
+.cyberpunk-font {
+    font-family: 'Orbitron', sans-serif;
+}
+
+.body-font {
+    font-family: 'Rajdhani', sans-serif;
+}
+
+/* Базовые киберпанк стили */
+.cyber-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--primary);
+    padding: 25px;
+    margin-bottom: 30px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+}
+
+.cyber-panel::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    border: 1px solid var(--accent);
+    clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+    pointer-events: none;
+}
+
+.cyber-button {
+    background: linear-gradient(45deg, var(--accent), var(--primary));
+    color: #070E17;
+    border: none;
+    padding: 15px 30px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.cyber-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(165, 66, 65, 0.7);
+}
+
+.nav-btn {
+    background: rgba(7, 14, 23, 0.7);
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    padding: 12px 25px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.nav-btn:hover {
+    background: var(--primary);
+    color: #070E17;
+    box-shadow: 0 0 15px var(--primary);
+}

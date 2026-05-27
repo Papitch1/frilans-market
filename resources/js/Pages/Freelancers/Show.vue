@@ -57,7 +57,7 @@
                                 </div>
                             </div>
 
-                            <div class="profile-actions">
+                            <!-- <div class="profile-actions">
                                 <button
                                     v-if="$page.props.auth.user?.isClient"
                                     @click="startConversation"
@@ -87,7 +87,7 @@
                                     <div class="rate-label">СТАВКА В ЧАС</div>
                                     <div class="rate-value">{{ formatPrice(freelancer.hourly_rate || 0) }} ₽</div>
                                 </div>
-                            </div>
+                            </div> -->
                         </div>
                     </div>
                 </div>
@@ -421,8 +421,8 @@ const submitReview = async () => {
     const formData = {
         rating: selectedRating.value,
         comment: reviewComment.value.trim(),
-        target_user_id: props.freelancer.id,
-        project_id: selectedProjectId.value
+        // target_user_id: props.freelancer.id,
+        // project_id: selectedProjectId.value
     };
 
     console.log('Отправка отзыва:', formData);

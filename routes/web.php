@@ -1,18 +1,21 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\BidController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Auth\GithubController;
-use App\Http\Controllers\BasketController;
+use App\Http\Controllers\AuthController;
+// use App\Http\Controllers\BasketController;
+use App\Http\Controllers\BidController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\FreelancerController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 // Главная страница
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -76,8 +79,24 @@ Route::middleware('auth')->group(function () {
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
     Route::get('/my-reviews', [ReviewController::class, 'userReviews'])->name('reviews.user');
 
+    // ===== ОТЗЫВЫ НА ФРИЛАНСЕРОВ =====
+    Route::post('/freelancers/{id}/reviews', [FreelancerController::class, 'storeReview'])->name('freelancers.reviews.store');
+
     // Выход
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+
+    Route::get('/checkout/{project}/{bid}', [CheckoutController::class, 'index'])->name('checkout.index');
+
+    // Создание заказа и платежа
+    Route::post('/checkout/{bid}/process', [CheckoutController::class, 'process'])->name('checkout.process');
+
+    // Успешная оплата
+    Route::get('/payment/success', [PaymentController::class, 'success'])->name('payment.success');
+
+    // Callback от ЮKassa
+    Route::post('/payment/webhook', [PaymentController::class, 'webhook'])->name('payment.webhook');
+
 });
 
 // Админ-панель (дополнительный middleware 'admin')
@@ -106,6 +125,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
     Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.delete');
+
 });
 
 Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
@@ -114,8 +134,8 @@ Route::get('/payment/success', [PaymentController::class, 'success'])->name('pay
 Route::get('/payment/cancel', [PaymentController::class, 'cancel'])->name('payment.cancel');
 Route::post('/payment/webhook', [PaymentController::class, 'webhook'])->name('payment.webhook');
 
-// Корзина
-Route::get('/bascet',[BasketController::class, 'basket'])->name('bascet.index');
+// // Корзина
+// Route::get('/bascet',[BasketController::class, 'basket'])->name('bascet.index');
 
 // Резервный маршрут
 Route::fallback(function () {

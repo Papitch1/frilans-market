@@ -68,14 +68,12 @@
                                     </div>
                                 </div>
 
-
                                 <Link href='' class="cyber-detail-card">
                                     <div class="cyber-detail-content">
                                         <div class="cyber-detail-label">ЗАПРОСЫ</div>
                                         <div class="cyber-detail-value">{{ project.bids_count }} ЗАПРОСОВ</div>
                                     </div>
                                 </Link>
-
                             </div>
                         </div>
 
@@ -109,8 +107,35 @@
                                     <div class="cyber-client-meta">РЕГИСТРАЦИЯ: {{ formatYear(project.client.created_at) }}</div>
                                 </div>
                             </div>
+                        </div>
 
-
+                        <!-- ===== НОВЫЙ БЛОК: КНОПКА ПЕРЕХОДА К ОФОРМЛЕНИЮ ===== -->
+                        <div class="cyber-sidebar-card" v-if="hasAcceptedBid && project.status !== 'completed' && project.status !== 'cancelled'">
+                            <h3 class="cyber-card-title cyber-font-orbitron">💳 ОФОРМЛЕНИЕ ЗАКАЗА</h3>
+                            <p class="cyber-card-description">
+                                Выбран исполнитель: <strong>{{ acceptedBid?.freelancer?.name || 'Фрилансер' }}</strong>
+                            </p>
+                            <div class="cyber-order-info">
+                                <div class="cyber-order-row">
+                                    <span>Сумма:</span>
+                                    <strong>{{ formatPrice(acceptedBid?.amount || project.budget) }} ₽</strong>
+                                </div>
+                                <div class="cyber-order-row">
+                                    <span>Предоплата:</span>
+                                    <strong>30% ({{ formatPrice((acceptedBid?.amount || project.budget) * 0.3) }} ₽)</strong>
+                                </div>
+                                <div class="cyber-order-row">
+                                    <span>Остаток:</span>
+                                    <strong>{{ formatPrice((acceptedBid?.amount || project.budget) * 0.7) }} ₽</strong>
+                                </div>
+                            </div>
+                            <Link
+                                :href="route('checkout.index', { project: project.id, bid: acceptedBidId })"
+                                class="cyber-btn cyber-btn-primary cyber-btn-full checkout-btn"
+                            >
+                                <span class="btn-icon">💰</span>
+                                ПЕРЕЙТИ К ОФОРМЛЕНИЮ
+                            </Link>
                         </div>
 
                         <!-- Действия -->
@@ -119,7 +144,6 @@
                                 <h3 class="cyber-card-title cyber-font-orbitron"> АКТИВИРОВАТЬ ЗАПРОС</h3>
                                 <p class="cyber-card-description">Заинтересовал проект? отправте запрос!</p>
 
-                                <!-- Простая форма заявки -->
                                 <div class="cyber-bid-form">
                                     <div class="cyber-form-group">
                                         <label class="cyber-form-label">ВАШЕ ПРЕДЛОЖЕНИЕ</label>
@@ -187,7 +211,7 @@
                                 </div>
                             </template>
 
-                            <template v-else-if="project.status !== 'open'">
+                            <template v-else-if="project.status !== 'open' && project.status !== 'in_development'">
                                 <h3 class="cyber-card-title cyber-font-orbitron">⛔ ПРОЕКТ НЕДОСТУПЕН</h3>
                                 <p class="cyber-card-description">Этот проект больше не принимает заявки</p>
                             </template>
@@ -229,7 +253,10 @@ export default {
     props: {
         project: Object,
         canApply: Boolean,
-        hasApplied: Boolean
+        hasApplied: Boolean,
+        acceptedBid: Object,      // Добавлено: принятая заявка
+        hasAcceptedBid: Boolean,  // Добавлено: есть ли принятая заявка
+        acceptedBidId: Number     // Добавлено: ID принятой заявки
     },
     data() {
         return {
@@ -241,7 +268,6 @@ export default {
             return this.$page.props.auth.user && this.$page.props.auth.user.id === this.project.client_id;
         },
         showChatButton() {
-            // Показывать кнопку чата если пользователь авторизован и это не его проект
             return this.$page.props.auth.user && !this.isProjectOwner;
         }
     },
@@ -250,6 +276,7 @@ export default {
             const statusMap = {
                 'open': 'АКТИВЕН',
                 'in_progress': 'В РАБОТЕ',
+                'in_development': 'В РАЗРАБОТКЕ',
                 'completed': 'ЗАВЕРШЕН',
                 'cancelled': 'ОТКЛОНЕН',
                 'draft': 'ЧЕРНОВИК'
@@ -265,38 +292,30 @@ export default {
         formatPrice(price) {
             return new Intl.NumberFormat('ru-RU').format(price);
         },
-
         goToChat() {
             if (!this.$page.props.auth.user) {
                 router.visit('/login');
                 return;
             }
-
             if (this.isProjectOwner) {
                 alert('Вы не можете написать самому себе');
                 return;
             }
-
-            // Пока просто редирект на страницу чата
             router.visit('/chat');
         },
-
         submitBid() {
             if (!this.proposal.trim()) {
                 alert('Пожалуйста, заполните описание вашего предложения');
                 return;
             }
-
-            // Отправляем заявку через Inertia
             router.post(`/projects/${this.project.id}/bids`, {
                 proposal: this.proposal,
-                amount: this.project.budget, // Можно сделать расчетную сумму
-                delivery_time: 14 // По умолчанию 14 дней
+                amount: this.project.budget,
+                delivery_time: 14
             }, {
                 preserveScroll: true,
             });
         },
-
         completeProject() {
             if (confirm('Вы уверены, что хотите завершить этот проект?')) {
                 router.put(`/projects/${this.project.id}/complete`, {}, {
@@ -304,7 +323,6 @@ export default {
                 });
             }
         },
-
         deleteProject() {
             if (confirm('Вы уверены, что хотите удалить этот проект? Это действие нельзя отменить.')) {
                 router.delete(`/projects/${this.project.id}`, {
@@ -319,6 +337,51 @@ export default {
 </script>
 
 <style scoped>
+/* ... все существующие стили ... */
+
+/* Добавляем новые стили для блока оформления */
+
+.cyber-order-info {
+    background: rgba(115, 222, 226, 0.05);
+    border: 1px solid rgba(115, 222, 226, 0.2);
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.cyber-order-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    color: var(--primary, #73DEE2);
+    font-size: 0.85rem;
+}
+
+.cyber-order-row:not(:last-child) {
+    border-bottom: 1px solid rgba(115, 222, 226, 0.1);
+}
+
+.cyber-order-row strong {
+    color: var(--accent, #A54241);
+    font-size: 0.9rem;
+}
+
+.checkout-btn {
+    margin-top: 0.5rem;
+    background: linear-gradient(45deg, #28a745, var(--primary, #73DEE2));
+}
+
+.checkout-btn:hover {
+    background: linear-gradient(45deg, var(--primary, #73DEE2), #28a745);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-icon {
+    font-size: 1rem;
+}
+
 /* Стили из предыдущей версии, но добавлю недостающие */
 .cyber-container {
     max-width: 1200px;

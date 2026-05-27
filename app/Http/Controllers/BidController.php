@@ -16,7 +16,7 @@ class BidController extends Controller
             'amount' => 'required|numeric|min:0',
             'delivery_time' => 'required|integer|min:1',
         ]);
-        
+
 
         Bid::create([
             'project_id' => $project->id,

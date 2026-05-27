@@ -7,7 +7,7 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-use Illuminate\Support\Str;
+// use Illuminate\Support\Str;
 
 class ProjectController extends Controller
 {
@@ -51,7 +51,6 @@ class ProjectController extends Controller
      */
     public function create()
     {
-        // dd(Bid::first());
 
         return Inertia::render('Projects/Create', [
             'categories' => Category::where('is_active', true)->get(),
@@ -123,10 +122,21 @@ class ProjectController extends Controller
         $canApply = Auth::check() && Auth::user()->isFreelancer();
         $hasApplied = Auth::check() ? $project->bids->contains('freelancer_id', Auth::id()) : false;
 
+        $acceptedBid = $project->bids()
+        ->with('freelancer')
+        ->where('status', 'accepted')
+        ->first();
+
+        $hasAcceptedBid = $acceptedBid !== null;
+        $acceptedBidId = $acceptedBid?->id;
+
         return Inertia::render('Projects/Show', [
             'project' => $project,
             'canApply' => $canApply,
             'hasApplied' => $hasApplied,
+            'acceptedBid' => $acceptedBid,
+            'hasAcceptedBid' => $hasAcceptedBid,
+            'acceptedBidId' => $acceptedBidId,
             'background' => [
                 'image' => '/images/project-bg.jpg',
                 'overlay' => 'linear-gradient(rgba(255, 107, 53, 0.9), rgba(255, 142, 83, 0.9))'
@@ -167,4 +177,6 @@ public function destroy(Project $project)
 
     return redirect()->route('dashboard')->with('message', 'Проект успешно удален!');
 }
+
+
 }

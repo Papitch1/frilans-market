@@ -207,38 +207,38 @@ class FreelancerController extends Controller
         $validated = $request->validate([
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'required|string|min:10|max:1000',
-            'project_id' => 'nullable|exists:projects,id'
+            // 'project_id' => 'nullable|exists:projects,id'
         ]);
 
         // Проверяем, есть ли завершенный проект с этим фрилансером
-        $hasCompletedProject = Project::where('client_id', Auth::id())
-            ->where('status', 'completed')
-            ->whereHas('bids', function ($query) use ($freelancer) {
-                $query->where('freelancer_id', $freelancer->id)
-                    ->where('status', 'accepted');
-            })
-            ->exists();
+        // $hasCompletedProject = Project::where('client_id', Auth::id())
+        //     ->where('status', 'completed')
+        //     ->whereHas('bids', function ($query) use ($freelancer) {
+        //         $query->where('freelancer_id', $freelancer->id)
+        //             ->where('status', 'accepted');
+        //     })
+        //     ->exists();
 
-        if (!$hasCompletedProject) {
-            return back()->withErrors([
-                'error' => 'Вы можете оставить отзыв только после завершения совместного проекта'
-            ]);
-        }
+        // if (!$hasCompletedProject) {
+        //     return back()->withErrors([
+        //         'error' => 'Вы можете оставить отзыв только после завершения совместного проекта'
+        //     ]);
+        // }
 
         // Проверяем, не оставлял ли уже отзыв
-        $existingReview = Review::where('author_id', Auth::id())
-            ->where('freelancer_id', $freelancer->id)
-            ->exists();
+        // $existingReview = Review::where('author_id', Auth::id())
+        //     ->where('freelancer_id', $freelancer->id)
+        //     ->exists();
 
-        if ($existingReview) {
-            return back()->withErrors([
-                'error' => 'Вы уже оставляли отзыв этому пользователю'
-            ]);
-        }
+        // if ($existingReview) {
+        //     return back()->withErrors([
+        //         'error' => 'Вы уже оставляли отзыв этому пользователю'
+        //     ]);
+        // }
 
         // Создаем отзыв
         $review = Review::create([
-            'project_id' => $validated['project_id'],
+            // 'project_id' => $validated['project_id'],
             'author_id' => Auth::id(),
             'freelancer_id' => $freelancer->id,
             'rating' => $validated['rating'],

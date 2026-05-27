@@ -118,7 +118,7 @@
                     <div class="cyber-empty-icon"></div>
                     <h3>ПРОЕКТЫ НЕ ОБНАРУЖЕНЫ</h3>
                     <p>Активные проекты отсутствуют. создайте свой проект</p>
-                    <Link href="/projects/create" class="cyber-btn cyber-btn-primary" v-if="$page.props.auth.user">
+                    <Link href="/project/create" class="cyber-btn cyber-btn-primary" v-if="$page.props.auth.user">
                         СОЗДАТЬ ПРОЕКТ
                     </Link>
                 </div>

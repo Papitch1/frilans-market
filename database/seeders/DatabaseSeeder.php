@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ProjectSeeder::class,
             BidSeeder::class,
+            ReviewSeeder::class
         ]);
     }
 }
